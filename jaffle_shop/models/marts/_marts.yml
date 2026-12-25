@@ -1,0 +1,38 @@
+models:
+  - name: fct_orders
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+
+  - name: dim_customers
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+
+unit_tests:
+  - name: dim_customers_counts_orders_and_ltv
+    model: dim_customers
+    given:
+      - input: ref('stg_customers')
+        rows:
+          - {customer_id: 1, first_name: Ann, last_name: Lee}
+          - {customer_id: 2, first_name: Bob, last_name: Ray}
+      - input: ref('fct_orders')
+        rows:
+          - {order_id: 10, customer_id: 1, order_date: 2024-01-01, amount: 20}
+          - {order_id: 11, customer_id: 1, order_date: 2024-02-01, amount: 30}
+    expect:
+      rows:
+        - {customer_id: 1, number_of_orders: 2, lifetime_value: 50}
+        - {customer_id: 2, number_of_orders: 0, lifetime_value: 0}
