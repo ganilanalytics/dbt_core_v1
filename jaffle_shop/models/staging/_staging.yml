@@ -1,6 +1,8 @@
 models:
   - name: stg_orders
     description: Cleaned orders, one row per order
+    config:
+      event_time: order_date
     columns:
       - name: status
         description: '{{ doc("order_status") }}'
